@@ -1,0 +1,501 @@
+.citizen-container {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6fb;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+}
+
+.citizen-sidebar {
+    width: 240px;
+    background: #172554;
+    color: white;
+    padding: 25px 18px;
+    flex-shrink: 0;
+}
+
+.citizen-sidebar h2 {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.citizen-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.citizen-sidebar button {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    padding: 13px;
+    text-align: left;
+    font-size: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.citizen-sidebar button:hover,
+.citizen-sidebar button.active {
+    background: #2563eb;
+    color: white;
+}
+
+.citizen-main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+/* HEADER AND LOGOUT BUTTON */
+.citizen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.citizen-header h1 {
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.citizen-header p {
+    color: #64748b;
+    margin: 0;
+}
+
+.logout-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.logout-btn:hover {
+    background: #b91c1c;
+}
+
+.complaint-form-section {
+    background: white;
+    max-width: 750px;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.complaint-form-section h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    color: #1e293b;
+}
+
+.complaint-form-section form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.complaint-form-section label {
+    font-weight: bold;
+    margin-top: 8px;
+    color: #1e293b;
+}
+
+.complaint-form-section input,
+.complaint-form-section textarea {
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+.complaint-form-section input:focus,
+.complaint-form-section textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.complaint-form-section form button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.complaint-form-section form button:hover {
+    background: #1d4ed8;
+}
+
+.complaint-form-section form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.citizen-message {
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.ai-result {
+    margin-top: 25px;
+    padding: 20px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    color: #1e293b;
+}
+
+.ai-result h3 {
+    margin-top: 0;
+    color: #172554;
+}
+
+.duplicate-warning {
+    color: #b91c1c;
+    font-weight: bold;
+}
+
+/* MY COMPLAINTS SECTION */
+.my-complaints-section {
+    background: white;
+    padding: 30px;
+    margin-top: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.my-complaints-section h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    color: #1e293b;
+}
+
+/* CITIZEN SEARCH AND FILTERS */
+.citizen-filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.citizen-filters input,
+.citizen-filters select {
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.citizen-filters input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.citizen-filters select {
+    min-width: 140px;
+}
+
+.citizen-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.citizen-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.citizen-table th {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 14px;
+    text-align: left;
+}
+
+.citizen-table td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+}
+
+.refresh-complaints-btn {
+    margin-top: 20px;
+    background: #2563eb;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.refresh-complaints-btn:hover {
+    background: #1d4ed8;
+}
+
+/* CITIZEN STATISTICS */
+.citizen-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.citizen-stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.citizen-stat-card h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+.citizen-stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    color: #172554;
+    margin: 0;
+}
+
+/* PRIORITY BADGES */
+.citizen-priority {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.priority-critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.priority-high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.priority-medium {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.priority-low {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* STATUS BADGES */
+.citizen-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-in-progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-resolved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* VIEW DETAILS BUTTON */
+.view-details-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.view-details-btn:hover {
+    background: #1d4ed8;
+}
+
+/* COMPLAINT DETAILS MODAL */
+.complaint-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.complaint-modal-content {
+    background: white;
+    color: #1e293b;
+    width: 100%;
+    max-width: 550px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.complaint-modal-content h2 {
+    margin-top: 0;
+    color: #1e293b;
+}
+
+.complaint-modal-content p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.complaint-modal-content button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.complaint-modal-content button:hover {
+    background: #1d4ed8;
+}
+
+/* COMPLAINT PROGRESS TIMELINE */
+.complaint-timeline {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.complaint-timeline h3 {
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 15px;
+    position: relative;
+    padding-bottom: 25px;
+    color: #94a3b8;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 15px;
+    height: calc(100% - 15px);
+    width: 2px;
+    background: #cbd5e1;
+}
+
+.timeline-dot {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    z-index: 1;
+}
+
+.timeline-item.completed {
+    color: #15803d;
+}
+
+.timeline-item.completed .timeline-dot {
+    background: #16a34a;
+}
+
+.timeline-item p {
+    margin: 5px 0 0;
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .citizen-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .citizen-container {
+        flex-direction: column;
+    }
+
+    .citizen-sidebar {
+        width: auto;
+    }
+
+    .citizen-main {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .citizen-filters {
+        flex-direction: column;
+    }
+
+    .citizen-filters input,
+    .citizen-filters select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 500px) {
+    .citizen-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .citizen-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
