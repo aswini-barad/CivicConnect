@@ -3,7 +3,8 @@ const router = express.Router();
 
 const {
     createComplaint,
-    getMyComplaints
+    getMyComplaints,
+    withdrawComplaint
 } = require("../controllers/complaintController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -14,5 +15,8 @@ router.post("/", protect, upload.single("image"), createComplaint);
 
 // Get complaints submitted by logged-in user
 router.get("/my", protect, getMyComplaints);
+
+// Withdraw a pending complaint
+router.put("/:id/withdraw", protect, withdrawComplaint);
 
 module.exports = router;

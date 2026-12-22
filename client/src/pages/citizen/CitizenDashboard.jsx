@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./CitizenDashboard.css";
+import api from "../../services/api";
 
 function CitizenDashboard() {
     const [title, setTitle] = useState("");
@@ -56,27 +57,19 @@ function CitizenDashboard() {
         try {
             setComplaintsLoading(true);
 
-            const response = await fetch(
-                "http://localhost:5000/api/complaints/my",
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await api.get("/complaints/my");
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Unable to load complaints");
-            }
+            const data = response.data;
 
             setComplaints(
                 Array.isArray(data) ? data : data.complaints || []
             );
 
         } catch (error) {
-            console.error("Fetch complaints error:", error);
+            console.error(
+                "Fetch complaints error:",
+                error.response?.data?.message || error.message
+            );
         } finally {
             setComplaintsLoading(false);
         }
@@ -101,7 +94,6 @@ function CitizenDashboard() {
             setResult(null);
 
             const formData = new FormData();
-
             formData.append("title", title);
             formData.append("description", description);
 
@@ -109,22 +101,9 @@ function CitizenDashboard() {
                 formData.append("image", image);
             }
 
-            const response = await fetch(
-                "http://localhost:5000/api/complaints",
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: formData
-                }
-            );
+            const response = await api.post("/complaints", formData);
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Failed to submit complaint");
-            }
+            const data = response.data;
 
             setResult(data.complaint || data);
             setMessage("Complaint submitted successfully!");
@@ -133,13 +112,46 @@ function CitizenDashboard() {
             setDescription("");
             setImage(null);
 
-            // Refresh complaint history
             await fetchMyComplaints();
 
         } catch (error) {
-            setMessage(error.message);
+            setMessage(
+                error.response?.data?.message ||
+                error.message ||
+                "Failed to submit complaint"
+            );
         } finally {
             setLoading(false);
+        }
+    };
+
+    // Withdraw a pending complaint
+    const handleWithdraw = async (complaintId) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to withdraw this complaint?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await api.put(`/complaints/${complaintId}/withdraw`);
+
+            setMessage("Complaint withdrawn successfully!");
+
+            if (selectedComplaint?._id === complaintId) {
+                setSelectedComplaint((prev) => ({
+                    ...prev,
+                    status: "Withdrawn"
+                }));
+            }
+
+            await fetchMyComplaints();
+
+        } catch (error) {
+            alert(
+                error.response?.data?.message ||
+                "Unable to withdraw complaint"
+            );
         }
     };
 
@@ -331,6 +343,7 @@ function CitizenDashboard() {
                             <option value="In Progress">In Progress</option>
                             <option value="Resolved">Resolved</option>
                             <option value="Rejected">Rejected</option>
+                            <option value="Withdrawn">Withdrawn</option>
                         </select>
 
                         <select
@@ -394,6 +407,15 @@ function CitizenDashboard() {
                                                 >
                                                     View Details
                                                 </button>
+
+                                                {complaint.status === "Pending" && (
+                                                    <button
+                                                        className="withdraw-btn"
+                                                        onClick={() => handleWithdraw(complaint._id)}
+                                                    >
+                                                        Withdraw
+                                                    </button>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}

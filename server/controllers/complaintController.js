@@ -29,8 +29,21 @@ const createComplaint = async (req, res) => {
             });
         }
 
-        // Step 1: AI classification
-        const aiResult = await classifyComplaint(title, description);
+        // Step 1: Multimodal AI classification (text + optional image) with fallback
+        let aiResult;
+
+        try {
+            aiResult = await classifyComplaint(title, description, req.file);
+        } catch (error) {
+            console.error("AI unavailable. Using fallback:", error.message);
+
+            aiResult = {
+                category: "Unclassified",
+                priority: "Medium",
+                department: "Unassigned",
+                reason: "AI classification unavailable. Manual review required."
+            };
+        }
 
         // Step 2: Duplicate detection
         const duplicateResult = await checkDuplicate(
@@ -42,10 +55,18 @@ const createComplaint = async (req, res) => {
         let imageUrl = "";
         let imagePublicId = "";
 
+        console.log("IMAGE RECEIVED:", req.file ? {
+            name: req.file.originalname,
+            size: req.file.size,
+            type: req.file.mimetype
+        } : "NO IMAGE RECEIVED");
+
         if (req.file) {
             const uploadedImage = await uploadToCloudinary(
                 req.file.buffer
             );
+
+            console.log("CLOUDINARY UPLOAD SUCCESS:", uploadedImage.secure_url);
 
             imageUrl = uploadedImage.secure_url;
             imagePublicId = uploadedImage.public_id;
@@ -75,6 +96,7 @@ const createComplaint = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("FULL ERROR:", error);
         console.error("Complaint Error:", error.message);
 
         res.status(500).json({
@@ -104,7 +126,45 @@ const getMyComplaints = async (req, res) => {
     }
 };
 
+// WITHDRAW COMPLAINT
+const withdrawComplaint = async (req, res) => {
+    try {
+        const complaint = await Complaint.findOne({
+            _id: req.params.id,
+            submittedBy: req.user.id
+        });
+
+        if (!complaint) {
+            return res.status(404).json({
+                message: "Complaint not found"
+            });
+        }
+
+        if (complaint.status !== "Pending") {
+            return res.status(400).json({
+                message: "Only pending complaints can be withdrawn"
+            });
+        }
+
+        complaint.status = "Withdrawn";
+        await complaint.save();
+
+        res.status(200).json({
+            message: "Complaint withdrawn successfully",
+            complaint
+        });
+
+    } catch (error) {
+        console.error("Withdraw Complaint Error:", error.message);
+
+        res.status(500).json({
+            message: "Unable to withdraw complaint"
+        });
+    }
+};
+
 module.exports = {
     createComplaint,
-    getMyComplaints
+    getMyComplaints,
+    withdrawComplaint
 };

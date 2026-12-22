@@ -14,6 +14,7 @@ import {
 } from "recharts";
 
 import "./AdminDashboard.css";
+import api from "../../services/api";
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState({
@@ -21,7 +22,8 @@ const AdminDashboard = () => {
         pending: 0,
         inProgress: 0,
         resolved: 0,
-        rejected: 0
+        rejected: 0,
+        withdrawn: 0
     });
 
     const [complaints, setComplaints] = useState([]);
@@ -54,31 +56,23 @@ const AdminDashboard = () => {
                 throw new Error("Admin token not found. Please log in.");
             }
 
-            const headers = {
-                Authorization: `Bearer ${token}`
-            };
-
             const [statsResponse, complaintsResponse, analyticsResponse] =
                 await Promise.all([
-                    fetch("http://localhost:5000/api/admin/stats", { headers }),
-                    fetch("http://localhost:5000/api/admin/complaints", { headers }),
-                    fetch("http://localhost:5000/api/admin/analytics", { headers })
+                    api.get("/admin/stats"),
+                    api.get("/admin/complaints"),
+                    api.get("/admin/analytics")
                 ]);
 
-            if (!statsResponse.ok || !complaintsResponse.ok || !analyticsResponse.ok) {
-                throw new Error("Unable to load dashboard data.");
-            }
-
-            const statsData = await statsResponse.json();
-            const complaintsData = await complaintsResponse.json();
-            const analyticsData = await analyticsResponse.json();
-
-            setStats(statsData);
-            setComplaints(complaintsData.complaints || []);
-            setAnalytics(analyticsData);
+            setStats(statsResponse.data);
+            setComplaints(complaintsResponse.data.complaints || []);
+            setAnalytics(analyticsResponse.data);
 
         } catch (error) {
-            setError(error.message);
+            setError(
+                error.response?.data?.message ||
+                error.message ||
+                "Unable to load dashboard."
+            );
         } finally {
             setLoading(false);
         }
@@ -90,73 +84,39 @@ const AdminDashboard = () => {
 
     const updateStatus = async (complaintId, newStatus) => {
         try {
-            const response = await fetch(
-                `http://localhost:5000/api/admin/complaints/${complaintId}/status`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ status: newStatus })
-                }
+            const response = await api.put(
+                `/admin/complaints/${complaintId}/status`,
+                { status: newStatus }
             );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Status update failed");
-            }
 
             setComplaints(previous =>
                 previous.map(item =>
-                    item._id === complaintId ? data.complaint : item
+                    item._id === complaintId ? response.data.complaint : item
                 )
             );
 
-            const statsResponse = await fetch(
-                "http://localhost:5000/api/admin/stats",
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
-
-            if (statsResponse.ok) {
-                setStats(await statsResponse.json());
-            }
+            // Refresh dashboard statistics and analytics
+            await fetchDashboard();
 
         } catch (error) {
-            alert(error.message);
-            fetchDashboard();
+            alert(
+                error.response?.data?.message ||
+                "Status update failed"
+            );
         }
     };
 
     const assignDepartment = async (complaintId, department) => {
         try {
-            const response = await fetch(
-                `http://localhost:5000/api/admin/complaints/${complaintId}/assign`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ department })
-                }
+            const response = await api.put(
+                `/admin/complaints/${complaintId}/assign`,
+                { department }
             );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Department assignment failed");
-            }
 
             setComplaints(previous =>
                 previous.map(complaint =>
                     complaint._id === complaintId
-                        ? data.complaint
+                        ? response.data.complaint
                         : complaint
                 )
             );
@@ -164,7 +124,10 @@ const AdminDashboard = () => {
             alert("Department assigned successfully!");
 
         } catch (error) {
-            alert(error.message);
+            alert(
+                error.response?.data?.message ||
+                "Department assignment failed"
+            );
         }
     };
 
@@ -297,6 +260,11 @@ const AdminDashboard = () => {
                         <p>{stats.rejected}</p>
                     </div>
 
+                    <div className="stat-card">
+                        <h3>Withdrawn</h3>
+                        <p>{stats.withdrawn || 0}</p>
+                    </div>
+
                 </section>
 
                 {/* ADMIN ANALYTICS */}
@@ -422,6 +390,7 @@ const AdminDashboard = () => {
                             <option value="In Progress">In Progress</option>
                             <option value="Resolved">Resolved</option>
                             <option value="Rejected">Rejected</option>
+                            <option value="Withdrawn">Withdrawn</option>
                         </select>
 
                         <select
@@ -564,6 +533,9 @@ const AdminDashboard = () => {
                                                     </option>
                                                     <option value="Rejected">
                                                         Rejected
+                                                    </option>
+                                                    <option value="Withdrawn">
+                                                        Withdrawn
                                                     </option>
                                                 </select>
                                             </td>

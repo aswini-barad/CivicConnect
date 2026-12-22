@@ -4,23 +4,47 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
 
-const classifyComplaint = async (title, description) => {
+const ALLOWED_PRIORITIES = [
+    "Low",
+    "Medium",
+    "High",
+    "Critical"
+];
+
+const ALLOWED_CATEGORIES = [
+    "Water",
+    "Electricity",
+    "Road",
+    "Sanitation",
+    "Other"
+];
+
+const DEPARTMENT_MAP = {
+    Water: "Water Supply Department",
+    Electricity: "Electricity Department",
+    Road: "Road and Transport Department",
+    Sanitation: "Sanitation Department",
+    Other: "General Administration"
+};
+
+const classifyComplaint = async (title, description, imageFile = null) => {
     try {
         const prompt = `
 You are an AI assistant for a government complaint management system.
 
-Analyze the following complaint:
+Analyze this complaint${imageFile ? " and the attached photo" : ""}:
 
 Title: ${title}
 Description: ${description}
 
-Classify this complaint and return ONLY valid JSON in this format:
+${imageFile ? "Use both the text and visual details in the attached image (for example: severity of a pothole, water leak, garbage pile, or damaged electrical pole) to determine the most accurate category and priority." : ""}
+
+Return ONLY valid JSON with these fields:
 
 {
-    "category": "Water/Electricity/Road/Sanitation/Other",
-    "priority": "Low/Medium/High/Critical",
-    "department": "Responsible department",
-    "reason": "Short explanation"
+  "category": "Water/Electricity/Road/Sanitation/Other",
+  "priority": "Low/Medium/High/Critical",
+  "reason": "Short explanation"
 }
 
 Priority guidelines:
@@ -29,25 +53,49 @@ Priority guidelines:
 - High: Serious issue requiring quick action.
 - Critical: Emergency involving danger to people or major damage.
 
+Choose exactly one allowed category and priority.
+Do not include department.
 Do not include Markdown or additional text.
 `;
 
+        const contents = [prompt];
+
+        // If an image was uploaded, send it to Gemini as inline data
+        if (imageFile && imageFile.buffer) {
+            contents.push({
+                inlineData: {
+                    data: imageFile.buffer.toString("base64"),
+                    mimeType: imageFile.mimetype || "image/jpeg"
+                }
+            });
+        }
+
         const response = await ai.models.generateContent({
             model: "gemini-3.5-flash-lite",
-            contents: prompt,
+            contents,
             config: {
                 responseMimeType: "application/json"
             }
         });
 
-        const result = response.text.trim();
+        const result = JSON.parse(response.text);
 
-        const cleanedResult = result
-            .replace(/```json/g, "")
-            .replace(/```/g, "")
-            .trim();
+        const category = ALLOWED_CATEGORIES.includes(result.category)
+            ? result.category
+            : "Other";
 
-        return JSON.parse(cleanedResult);
+        const priority = ALLOWED_PRIORITIES.includes(result.priority)
+            ? result.priority
+            : "Medium";
+
+        return {
+            category,
+            priority,
+            department: DEPARTMENT_MAP[category],
+            reason: typeof result.reason === "string"
+                ? result.reason
+                : "Classification completed."
+        };
 
     } catch (error) {
         console.error("Gemini AI Error:", error.message);

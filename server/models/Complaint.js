@@ -55,11 +55,11 @@ const complaintSchema = new mongoose.Schema(
             default: null
         },
 
-        status: {
-            type: String,
-            enum: ["Pending", "In Progress", "Resolved", "Rejected"],
-            default: "Pending"
-        },
+   status: {
+    type: String,
+    enum: ["Pending", "In Progress", "Resolved", "Rejected", "Withdrawn"],
+    default: "Pending"
+},
 
         submittedBy: {
             type: mongoose.Schema.Types.ObjectId,

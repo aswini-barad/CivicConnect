@@ -339,7 +339,12 @@
     color: #b91c1c;
 }
 
-/* VIEW DETAILS BUTTON */
+.status-withdrawn {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+/* VIEW DETAILS & WITHDRAW BUTTONS */
 .view-details-btn {
     background: #2563eb;
     color: white;
@@ -353,6 +358,27 @@
 
 .view-details-btn:hover {
     background: #1d4ed8;
+}
+
+.withdraw-btn {
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    margin-left: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.withdraw-btn:hover {
+    background-color: #b91c1c;
+}
+
+.withdraw-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* COMPLAINT DETAILS MODAL */

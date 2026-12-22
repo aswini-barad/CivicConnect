@@ -42,12 +42,17 @@ const getDashboardStats = async (req, res) => {
             status: "Rejected"
         });
 
+        const withdrawn = await Complaint.countDocuments({
+            status: "Withdrawn"
+        });
+
         res.status(200).json({
             total,
             pending,
             inProgress,
             resolved,
-            rejected
+            rejected,
+            withdrawn
         });
 
     } catch (error) {
@@ -135,11 +140,7 @@ const updateComplaintStatus = async (req, res) => {
             });
         }
 
-        const complaint = await Complaint.findByIdAndUpdate(
-            req.params.id,
-            { status },
-            { new: true, runValidators: true }
-        );
+        const complaint = await Complaint.findById(req.params.id);
 
         if (!complaint) {
             return res.status(404).json({
@@ -147,12 +148,24 @@ const updateComplaintStatus = async (req, res) => {
             });
         }
 
+        // Prevent changing withdrawn complaints
+        if (complaint.status === "Withdrawn") {
+            return res.status(400).json({
+                message: "Withdrawn complaints cannot be updated"
+            });
+        }
+
+        complaint.status = status;
+        await complaint.save();
+
         res.status(200).json({
             message: "Complaint status updated successfully",
             complaint
         });
 
     } catch (error) {
+        console.error("Update Status Error:", error.message);
+
         res.status(500).json({
             message: "Unable to update complaint status"
         });

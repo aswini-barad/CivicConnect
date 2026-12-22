@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Auth.css";
@@ -8,6 +7,7 @@ function Login() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -59,7 +59,7 @@ function Login() {
             <div className="auth-card">
 
                 <h1>CivicConnect</h1>
-                <p>Login to your account</p>
+                <p>AI-Powered Municipal Complaint System</p>
 
                 <form onSubmit={handleLogin}>
 
@@ -73,13 +73,37 @@ function Login() {
                     />
 
                     <label>Password</label>
-                    <input
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
+                    <div style={{ position: "relative" }}>
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Enter your password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                            style={{ width: "100%", paddingRight: "52px" }}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            style={{
+                                position: "absolute",
+                                right: "10px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                background: "none",
+                                border: "none",
+                                color: "#2563eb",
+                                fontSize: "12px",
+                                fontWeight: "600",
+                                cursor: "pointer",
+                                padding: "4px",
+                                width: "auto",
+                                margin: 0
+                            }}
+                        >
+                            {showPassword ? "Hide" : "Show"}
+                        </button>
+                    </div>
 
                     {error && (
                         <p className="auth-error">{error}</p>
