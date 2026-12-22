@@ -1,49 +1,13 @@
-# CivicConnect – AI-Powered Complaint Management System
+AI Complaint Management System (CivicConnect) is a full-stack web application that lets citizens submit municipal complaints with optional photos and automatically routes them to the right department. It uses multimodal Gemini AI to analyze both text and images for category and priority classification, flags duplicate complaints, handles role-based authentication for citizens and admins, and provides real-time status tracking alongside an analytics dashboard.
 
-## About
-CivicConnect is a web-based complaint management system that helps citizens submit and track complaints. It uses AI to classify complaints, detect priority, and recommend the appropriate department.
+Tech Stack:
 
-## Features
-- Citizen registration and login.
-- Submit complaints with images.
-- AI-based complaint classification.
-- Automatic priority detection.
-- Duplicate complaint detection.
-- Admin dashboard and analytics.
-- Department assignment.
-- Complaint status tracking.
-- Withdraw pending complaints.
+Frontend: React, Vite, Recharts
 
-## Tech Stack
-- **Frontend:** React.js, Vite
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB
-- **AI:** Google Gemini API
-- **Authentication:** JWT, bcrypt
-- **Image Storage:** Cloudinary
+Backend: Node.js, Express.js, JWT
 
-## Installation
+Database: MongoDB Atlas (Mongoose)
 
-```bash
-git clone https://github.com/aswini-barad/CivicConnect-AI-Complaint-Management-System.git
-cd CivicConnect-AI-Complaint-Management-System
-```
+AI & Media: Google Gemini API (gemini-3.5-flash-lite), Cloudinary, Multer
 
-Install dependencies in both `server` and `client` folders:
-
-```bash
-npm install
-```
-
-Configure environment variables in `server/.env`, then start the backend and frontend using:
-
-```bash
-npm run dev
-```
-
-## Author
-**Aswini Kumar Barad**
-
-GitHub: https://github.com/aswini-barad
-
-LinkedIn: https://linkedin.com/in/aswinikumarbarad
+Security: Helmet, CORS, Express Rate Limit
